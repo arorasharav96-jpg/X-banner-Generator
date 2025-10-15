@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Banner Studio Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            transition: background-color 0.5s;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a0033 50%, #0a0a0f 100%);
+            position: relative;
+        }
+
+        .app-container.light {
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 50%, #f8fafc 100%);
+        }
+
+        /* Particles */
+        .particles-container {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            opacity: 0.3;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-20px) translateX(10px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(29, 155, 240, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(29, 155, 240, 0.8); }
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 10;
+            padding: 2rem 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-container {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .sparkles {
+            font-size: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            color: white;
+        }
+
+        .light h1 {
+            color: #0f172a;
+        }
+
+        .header-subtitle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .header-subtitle p {
+            font-size: 0.875rem;
+            color: #60a5fa;
+        }
+
+        .light .header-subtitle p {
+            color: #2563eb;
+        }
+
+        .vip-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn-icon {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: #1e293b;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .light .btn-icon {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn-icon:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-unlock {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .btn-unlock:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Canvas Section */
+        .canvas-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .canvas-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-container {
+            background: #0f172a;
+            border: 2px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .light .canvas-container {
+            background: white;
+            border-color: #e2e8f0;
+        }
+
+        #bannerCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 0.5rem;
+        }
+
+        .canvas-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-download, .btn-save {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+        }
+
+        .btn-download:hover, .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .light .controls-panel {
+            background: white;
+            border-color: #e2e8f0;
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .controls-header h3 {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .light .controls-header h3 {
+            color: #0f172a;
+        }
+
+        .control-group {
+            margin-bottom: 1rem;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .light .control-group label {
+            color: #0f172a;
+        }
+
+        .input-field, .select-field {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid #334155;
+            background: #0f172a;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .light .input-field, .light .select-field {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .input-field:focus, .select-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #334155;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: none;
+        }
+
+        .control-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .color-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .color-picker label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .light .color-picker label {
+            color: #0f172a;
+        }
+
+        .color-picker input[type="color"] {
+            width: 100%;
+            height: 32px;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* VIP Section */
+        .vip-section {
+            border-top: 2px solid #475569;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .vip-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #c084fc;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Templates Section */
+        .templates-section, .presets-section {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .light .templates-section, .light .presets-section {
+            background: white;
+            border-color: #e2e8f0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2, .presets-section h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .light .section-header h2, .light .presets-section h2 {
+            color: #0f172a;
+        }
+
+        .templates-grid, .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .template-btn {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: capitalize;
+            cursor: pointer;
+            background: #334155;
+            color: #cbd5e1;
+            transition: all 0.2s;
+        }
+
+        .template-btn:hover, .template-btn.active {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .preset-btn {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 2px solid #334155;
+            cursor: pointer;
+            background: #0f172a;
+            transition: all 0.2s;
+        }
+
+        .light .preset-btn {
+            background: white;
+            border-color: #cbd5e1;
+        }
+
+        .preset-btn:hover {
+            border-color: #3b82f6;
+            transform: scale(1.05);
+        }
+
+        .preset-colors {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Particles Background -->
+        <div id="particles" class="particles-container"></div>
+
+        <!-- VIP Modal -->
+        <div id="vipModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="icon">👑</span>
+                    <h2>Unlock Premium</h2>
+                </div>
+                <input type="text" id="vipCodeInput" placeholder="Enter code..." class="input-field">
+                <p id="codeError" class="error-msg hidden"></p>
+                <p class="hint-text">Try: <strong>Bonusia</strong>, <strong>TrendVibe</strong>, <strong>codesXEROTIC</strong></p>
+                <div class="modal-buttons">
+                    <button onclick="closeVipModal()" class="btn-secondary">Cancel</button>
+                    <button onclick="validateVIPCode()" class="btn-primary">Verify</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Modal -->
+        <div id="adminPanel" class="modal hidden">
+            <div class="modal-content admin-panel">
+                <div class="modal-header">
+                    <span class="icon">⚙️</span>
+                    <h2>👑 Elite Owner Admin Panel</h2>
+                </div>
+                <div class="admin-content">
+                    <!-- Analytics Dashboard -->
+                    <div class="admin-section">
+                        <h3>📊 Analytics Dashboard</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <p class="stat-label">Total Exports</p>
+                                <p class="stat-value" id="exportCount">0</p>
+                            </div>
+                            <div class="stat-card">
+                                <p class="stat-label">Saved Banners</p>
+                                <p class="stat-value" id="savedCount">0</p>
+                            </div>
+                            <div class="stat-card">
+                                <p class="stat-label">History Items</p>
+                                <p class="stat-value" id="historyCount">0</p>
+                            </div>
+                            <div class="stat-card">
+                                <p class="stat-label">VIP Status</p>
+                                <p class="stat-value-small">ELITE</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Company Branding -->
+                    <div class="admin-section">
+                        <h3>🏢 White Label & Branding</h3>
+                        <input type="text" id="companyName" placeholder="Your Company" class="input-field">
+                        <input type="text" placeholder="banner.yourcompany.com" class="input-field">
+                    </div>
+                </div>
+                <button onclick="closeAdminPanel()" class="btn-secondary full-width">Close Admin Panel</button>
+            </div>
+        </div>
+
+        <!-- Saved Banners Modal -->
+        <div id="savedBannersModal" class="modal hidden">
+            <div class="modal-content">
+                <h2>📚 Your Saved Banners</h2>
+                <div id="savedBannersList" class="saved-banners-grid"></div>
+                <button onclick="closeSavedBanners()" class="btn-secondary full-width">Close</button>
+            </div>
+        </div>
+
+        <!-- Keyboard Shortcuts Modal -->
+        <div id="shortcutsModal" class="modal hidden">
+            <div class="modal-content">
+                <h2>⌨️ Keyboard Shortcuts</h2>
+                <div class="shortcuts-list">
+                    <div class="shortcut-item">
+                        <span>Save Banner</span>
+                        <code>Ctrl/Cmd + S</code>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Download</span>
+                        <code>Ctrl/Cmd + D</code>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Undo</span>
+                        <code>Ctrl/Cmd + Z</code>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Redo</span>
+                        <code>Ctrl/Cmd + Y</code>
+                    </div>
+                </div>
+                <button onclick="closeShortcuts()" class="btn-secondary full-width">Close</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <div class="logo-container">
+                        <span class="sparkles">✨</span>
+                    </div>
+                    <div>
+                        <h1>X Banner Studio Pro</h1>
+                        <div class="header-subtitle">
+                            <p>Ultimate Banner Creator</p>
+                            <span id="vipBadge" class="vip-badge hidden"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button id="adminBtn" class="btn-icon hidden" onclick="openAdminPanel()">⚙️ Admin</button>
+                    <button id="unlockBtn" class="btn-unlock" onclick="openVipModal()">👑 Unlock</button>
+                    <button id="libraryBtn" class="btn-icon" onclick="openSavedBanners()">💾 Library (<span id="libraryCount">0</span>)</button>
+                    <button onclick="copyToClipboard()" class="btn-icon">📋 Copy</button>
+                    <button onclick="randomizeColors()" class="btn-icon">🪄 Magic</button>
+                    <button onclick="openShortcuts()" class="btn-icon">⌨️</button>
+                    <button onclick="resetAll()" class="btn-icon">↺ Reset</button>
+                    <button id="undoBtn" onclick="undo()" class="btn-icon" disabled>↶</button>
+                    <button id="redoBtn" onclick="redo()" class="btn-icon" disabled>↷</button>
+                    <button id="gridBtn" onclick="toggleGrid()" class="btn-icon">⊞</button>
+                    <button id="themeBtn" onclick="toggleTheme()" class="btn-icon">🌙</button>
+                </div>
+            </header>
+
+            <!-- Canvas Area -->
+            <div class="canvas-section">
+                <div class="canvas-container">
+                    <canvas id="bannerCanvas" width="1500" height="500"></canvas>
+                </div>
+                <div class="canvas-actions">
+                    <button onclick="downloadBanner()" class="btn-download" id="downloadBtn">
+                        📥 Download
+                    </button>
+                    <button onclick="saveBanner()" class="btn-save" id="saveBtn">
+                        💾 Save
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="controls-panel">
+                <div class="controls-header">
+                    <h3>Controls</h3>
+                    <button id="advancedBtn" onclick="toggleAdvanced()" class="btn-toggle hidden">👁️ Show Advanced</button>
+                </div>
+
+                <div class="control-group">
+                    <label>📝 Main Text</label>
+                    <input type="text" id="bannerText" value="Your Awesome Brand" maxlength="40" class="input-field">
+                </div>
+
+                <div class="control-group">
+                    <label>⚡ Subtitle</label>
+                    <input type="text" id="subtitle" value="Build something incredible" maxlength="50" class="input-field">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-group">
+                        <label>Font Size: <span id="fontSizeVal">48</span>px</label>
+                        <input type="range" id="fontSize" min="24" max="80" value="48" class="slider">
+                    </div>
+                    <div class="control-group">
+                        <label>Subtitle: <span id="subtitleSizeVal">24</span>px</label>
+                        <input type="range" id="subtitleSize" min="12" max="48" value="24" class="slider">
+                    </div>
+                </div>
+
+                <div class="color-controls">
+                    <div class="color-picker">
+                        <label>Background</label>
+                        <input type="color" id="bgColor" value="#0f0f0f">
+                    </div>
+                    <div class="color-picker">
+                        <label>Accent</label>
+                        <input type="color" id="accentColor" value="#1d9bf0">
+                    </div>
+                    <div class="color-picker">
+                        <label>Text</label>
+                        <input type="color" id="textColor" value="#ffffff">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Gradient</label>
+                    <select id="gradient" class="select-field">
+                        <option value="linear">Linear</option>
+                        <option value="radial">Radial</option>
+                        <option value="solid">Solid</option>
+                    </select>
+                </div>
+
+                <!-- VIP Features -->
+                <div id="vipFeatures" class="vip-section hidden">
+                    <h3 class="vip-title">✨ VIP Features</h3>
+                    
+                    <div class="control-group">
+                        <label>Font</label>
+                        <select id="customFont" class="select-field">
+                            <option value="Arial">Arial</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Courier">Courier</option>
+                            <option value="Verdana">Verdana</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Shadow: <span id="textShadowVal">20</span>px</label>
+                        <input type="range" id="textShadow" min="0" max="50" value="20" class="slider">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Pattern</label>
+                        <select id="pattern" class="select-field">
+                            <option value="none">None</option>
+                            <option value="dots">Dots</option>
+                            <option value="lines">Lines</option>
+                            <option value="grid">Grid</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Text Align</label>
+                        <select id="textAlign" class="select-field">
+                            <option value="left">Left</option>
+                            <option value="center" selected>Center</option>
+                            <option value="right">Right</option>
+                        </select>
+                    </div>
+
+                    <!-- Advanced Controls -->
+                    <div id="advancedControls" class="hidden">
+                        <div class="control-group">
+                            <label>Opacity: <span id="opacityVal">1.00</span></label>
+                            <input type="range" id="opacity" min="0" max="1" step="0.01" value="1" class="slider">
+                        </div>
+
+                        <div class="control-group">
+                            <label>Rotation: <span id="rotationVal">0</span>°</label>
+                            <input type="range" id="rotation" min="-45" max="45" value="0" class="slider">
+                        </div>
+
+                        <div class="control-group">
+                            <label>Filter</label>
+                            <select id="filterType" class="select-field">
+                                <option value="none">None</option>
+                                <option value="brightness">Brightness</option>
+                                <option value="contrast">Contrast</option>
+                                <option value="saturate">Saturate</option>
+                                <option value="invert">Invert</option>
+                                <option value="sepia">Sepia</option>
+                            </select>
+                        </div>
+
+                        <div id="filterIntensityGroup" class="control-group hidden">
+                            <label>Intensity: <span id="filterIntensityVal">0</span>%</label>
+                            <input type="range" id="filterIntensity" min="0" max="100" value="0" class="slider">
+                        </div>
+
+                        <div class="control-group">
+                            <label>Border</label>
+                            <select id="borderStyle" class="select-field">
+                                <option value="none">None</option>
+                                <option value="solid">Solid</option>
+                                <option value="dashed">Dashed</option>
+                            </select>
+                        </div>
+
+                        <div id="borderControls" class="control-row hidden">
+                            <div class="control-group">
+                                <label>Width: <span id="borderWidthVal">0</span>px</label>
+                                <input type="range" id="borderWidth" min="0" max="20" value="0" class="slider">
+                            </div>
+                            <div class="color-picker">
+                                <label>Color</label>
+                                <input type="color" id="borderColor" value="#ffffff">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EVIP Features -->
+                    <div id="evipFeatures" class="hidden">
+                        <div class="control-group">
+                            <label>Blur: <span id="blurVal">0</span>px</label>
+                            <input type="range" id="blurEffect" min="0" max="10" value="0" class="slider">
+                        </div>
+
+                        <div class="control-group">
+                            <label>Overlay</label>
+                            <select id="overlay" class="select-field">
+                                <option value="none">None</option>
+                                <option value="solid">Solid</option>
+                                <option value="gradient">Gradient</option>
+                                <option value="noise">Noise</option>
+                            </select>
+                        </div>
+
+                        <div id="overlayOpacityGroup" class="control-group hidden">
+                            <label>Overlay Opacity: <span id="overlayOpacityVal">0.30</span></label>
+                            <input type="range" id="overlayOpacity" min="0" max="1" step="0.01" value="0.3" class="slider">
+                        </div>
+
+                        <button onclick="toggleStaffProfile()" id="staffBtn" class="btn-toggle full-width">
+                            👤 Show Staff Profile
+                        </button>
+
+                        <div id="staffControls" class="staff-controls hidden">
+                            <input type="text" id="staffName" placeholder="Name" value="Designer" class="input-field">
+                            <input type="text" id="staffRole" placeholder="Role" value="Creative Director" class="input-field">
+                            <input type="email" id="staffEmail" placeholder="Email" value="designer@bonusia.com" class="input-field">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Section -->
+            <div class="templates-section">
+                <div class="section-header">
+                    <h2>Templates</h2>
+                    <button onclick="toggleTemplates()" id="templatesBtn" class="btn-toggle">Hide</button>
+                </div>
+                <div id="templatesGrid" class="templates-grid">
+                    <button onclick="applyTemplate('default')" class="template-btn">Default</button>
+                    <button onclick="applyTemplate('neon')" class="template-btn">Neon</button>
+                    <button onclick="applyTemplate('premium')" class="template-btn">Premium</button>
+                    <button onclick="applyTemplate('sunset')" class="template-btn">Sunset</button>
+                    <button onclick="applyTemplate('elegant')" class="template-btn">Elegant</button>
+                    <button onclick="applyTemplate('midnight')" class="template-btn">Midnight</button>
+                    <button onclick="applyTemplate('vibrant')" class="template-btn">Vibrant</button>
+                </div>
+            </div>
+
+            <!-- Color Presets Section -->
+            <div class="presets-section">
+                <h2>Color Presets</h2>
+                <div id="presetsGrid" class="presets-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
